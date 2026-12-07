@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2E6F5E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Équilibre" />
+  <title>Équilibre — Suivi Nutrition &amp; Coach IA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1 id="headerTitle">Équilibre</h1>
+          <p id="headerSubtitle" class="header-sub">Objectif -10 kg · 1550 kcal/j</p>
+        </div>
+      </div>
+      <button id="quickWeightBtn" class="pill-btn" title="Enregistrer mon poids">
+        <span id="headerWeightText">77.0 kg</span>
+      </button>
+    </header>
+
+    <!-- Main Views -->
+    <main class="app-main">
+      <!-- ==================== ONGLET 1 : JOURNAL ==================== -->
+      <section id="view-journal" class="view active" aria-label="Journal du jour">
+        <!-- Date Selector -->
+        <div class="date-bar">
+          <button id="prevDayBtn" class="icon-btn" aria-label="Jour précédent">‹</button>
+          <button id="todayDateBtn" class="date-label">Aujourd'hui</button>
+          <button id="nextDayBtn" class="icon-btn" aria-label="Jour suivant">›</button>
+        </div>
+
+        <!-- Daily Summary Card -->
+        <div class="card summary-card">
+          <div class="summary-top">
+            <div class="ring-wrap">
+              <svg class="cal-ring" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle id="calRingProgress" class="ring-fg" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="ring-center">
+                <span id="calRemaining" class="ring-big">1550</span>
+                <span id="calRemainingLabel" class="ring-small">restantes</span>
+              </div>
+            </div>
+            <div class="summary-stats">
+              <div class="stat-row">
+                <span class="stat-label">Objectif</span>
+                <strong id="statTargetKcal">1550 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">Consommé</span>
+                <strong id="statConsumedKcal">0 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">Progression</span>
+                <strong id="statPctKcal">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Macros Progress Bars -->
+          <div class="macros-grid">
+            <div class="macro-box">
+              <div class="macro-head">
+                <span class="macro-name">Protéines</span>
+                <span class="macro-val"><strong id="valP">0</strong>/<span id="targetP">118</span>g</span>
+              </div>
+              <div class="bar-track"><div id="barP" class="bar-fill bar-p"></div></div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-head">
+                <span class="macro-name">Lipides</span>
+                <span class="macro-val"><strong id="valL">0</strong>/<span id="targetL">52</span>g</span>
+              </div>
+              <div class="bar-track"><div id="barL" class="bar-fill bar-l"></div></div>
+            </div>
+            <div class="macro-box">
+              <div class="macro-head">
+                <span class="macro-name">Glucides</span>
+                <span class="macro-val"><strong id="valG">0</strong>/<span id="targetG">153</span>g</span>
+              </div>
+              <div class="bar-track"><div id="barG" class="bar-fill bar-g"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Tracker -->
+        <div class="card water-card">
+          <div class="water-head">
+            <span>💧 Hydratation</span>
+            <strong id="waterCountLabel">0 / 8 verres (0.0 L)</strong>
+          </div>
+          <div id="waterGlasses" class="water-glasses"></div>
+        </div>
+
+        <!-- Meals List -->
+        <div id="mealsContainer" class="meals-container"></div>
+      </section>
+
+      <!-- ==================== ONGLET 2 : COACH IA ==================== -->
+      <section id="view-ai" class="view" aria-label="Coach IA">
+        <div class="ai-status-bar">
+          <span id="aiModeBadge" class="ai-badge">✨ Assistant intégré</span>
+          <div class="ai-actions-right">
+            <button id="aiConfigShortcut" class="text-btn">Configurer clé IA</button>
+            <button id="clearChatBtn" class="text-btn muted">Effacer</button>
+          </div>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="chip" data-prompt="Propose-moi un dîner équilibré avec ce qu'il me reste aujourd'hui">🍽️ Idée de dîner</button>
+          <button class="chip" data-prompt="Combien de calories, protéines, lipides et glucides dans 150g de saumon grillé ?">🐟 150g saumon</button>
+          <button class="chip" data-prompt="Propose-moi une collation protéinée légère">🥣 Collation</button>
+          <button class="chip" data-prompt="Fais-moi un bilan de ma semaine et ma progression">📊 Bilan hebdo</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <input id="chatInput" type="text" placeholder="Ex: 120g de riz cuit ? ou Propose un repas..." autocomplete="off" />
+          <button type="submit" id="chatSendBtn" class="send-btn" aria-label="Envoyer">➤</button>
+        </form>
+      </section>
+
+      <!-- ==================== ONGLET 3 : HEBDO ==================== -->
+      <section id="view-weekly" class="view" aria-label="Récapitulatif hebdomadaire">
+        <div class="card kpi-grid-card">
+          <h2 class="card-title">📅 Récap des 7 derniers jours</h2>
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-label">Moyenne / jour</span>
+              <strong id="wkAvgKcal" class="kpi-val">—</strong>
+              <span id="wkTargetHint" class="kpi-sub">obj. 1550 kcal</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Régularité</span>
+              <strong id="wkDaysLogged" class="kpi-val">0/7</strong>
+              <span id="wkOnTarget" class="kpi-sub">0 j dans la cible</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Protéines moy.</span>
+              <strong id="wkAvgP" class="kpi-val">—</strong>
+              <span id="wkMacrosSub" class="kpi-sub">L — · G —</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Objectif -10 kg</span>
+              <strong id="wkWeightDelta" class="kpi-val">0.0 kg</strong>
+              <span id="wkWeightRem" class="kpi-sub">reste 10.0 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Calories Chart -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">🔥 Calories (7 jours)</h2>
+            <span class="legend-item"><span class="legend-dash"></span> Objectif</span>
+          </div>
+          <div id="weeklyBarChart" class="bar-chart-wrap"></div>
+        </div>
+
+        <!-- Weight Progression Card -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">⚖️ Suivi du poids</h2>
+            <button id="logWeightBtn" class="pill-btn small">+ Pesée</button>
+          </div>
+          <div class="weight-goal-bar">
+            <div class="weight-goal-labels">
+              <span>Départ : <strong id="wgStart">77.0 kg</strong></span>
+              <span>Actuel : <strong id="wgCurrent">77.0 kg</strong></span>
+              <span>Cible : <strong id="wgTarget">67.0 kg</strong></span>
+            </div>
+            <div class="bar-track lg"><div id="weightGoalFill" class="bar-fill bar-goal"></div></div>
+          </div>
+          <div id="weightChartWrap" class="weight-chart-wrap"></div>
+        </div>
+
+        <!-- Ask AI for Weekly Review -->
+        <button id="askAiWeeklyBtn" class="primary-btn full-width">
+          ✨ Demander un bilan détaillé au Coach IA
+        </button>
+      </section>
+
+      <!-- ==================== ONGLET 4 : PROFIL ==================== -->
+      <section id="view-profile" class="view" aria-label="Profil et réglages">
+        <div class="card">
+          <h2 class="card-title">👤 Mon profil &amp; objectifs</h2>
+          <form id="profileForm" class="form-grid">
+            <div class="field-row">
+              <label>Âge (ans)<input type="number" id="profAge" min="18" max="90" required /></label>
+              <label>Taille (cm)<input type="number" id="profHeight" min="130" max="210" required /></label>
+            </div>
+            <div class="field-row">
+              <label>Poids actuel (kg)<input type="number" step="0.1" id="profWeight" min="40" max="200" required /></label>
+              <label>Poids objectif (kg)<input type="number" step="0.1" id="profGoalWeight" min="40" max="150" required /></label>
+            </div>
+            <label>Niveau d'activité
+              <select id="profActivity">
+                <option value="1.2">Sédentaire (travail assis, peu de sport)</option>
+                <option value="1.375">Légèrement active (marche ou 1-3 séances/sem)</option>
+                <option value="1.55">Modérément active (3-5 séances/sem)</option>
+                <option value="1.725">Très active (sport intense quotidien)</option>
+              </select>
+            </label>
+            <label>Rythme de perte souhaité
+              <select id="profDeficit">
+                <option value="300">Doux (-300 kcal/j · ~0.3 kg/sem)</option>
+                <option value="450">Équilibré (-450 kcal/j · ~0.45 kg/sem — Recommandé)</option>
+                <option value="550">Dynamique (-550 kcal/j · ~0.55 kg/sem)</option>
+              </select>
+            </label>
+            <div id="metabolismBox" class="info-box"></div>
+            <button type="submit" class="primary-btn">Enregistrer et recalculer</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">🤖 Connexion Coach IA</h2>
+          <form id="aiSettingsForm" class="form-grid">
+            <label>Moteur IA
+              <select id="aiProviderSelect">
+                <option value="offline">Assistant intégré (hors-ligne, gratuit sans clé)</option>
+                <option value="gemini">Google Gemini (clé API gratuite via Google AI Studio)</option>
+                <option value="openai">OpenAI ChatGPT (clé API gpt-4o-mini)</option>
+              </select>
+            </label>
+            <div id="apiKeyGroup" class="hidden">
+              <label>Clé API (stockée uniquement sur votre téléphone)
+                <input type="password" id="aiApiKeyInput" placeholder="Collez votre clé API ici..." autocomplete="off" />
+              </label>
+              <p id="apiKeyHelp" class="help-text"></p>
+            </div>
+            <button type="submit" class="primary-btn">Enregistrer la configuration IA</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">💾 Sauvegarde des données</h2>
+          <p class="help-text">Vos données restent privées sur votre téléphone. Exportez un fichier de sauvegarde de temps en temps.</p>
+          <div class="btn-row">
+            <button id="exportDataBtn" class="secondary-btn">Exporter JSON</button>
+            <label class="secondary-btn file-btn">
+              Importer JSON
+              <input type="file" id="importDataInput" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-view="journal">
+        <span class="nav-icon">📒</span>
+        <span>Journal</span>
+      </button>
+      <button class="nav-item" data-view="ai">
+        <span class="nav-icon">✨</span>
+        <span>Coach IA</span>
+      </button>
+      <button class="nav-item" data-view="weekly">
+        <span class="nav-icon">📊</span>
+        <span>Hebdo</span>
+      </button>
+      <button class="nav-item" data-view="profile">
+        <span class="nav-icon">⚙️</span>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL : AJOUTER UN ALIMENT ==================== -->
+  <div id="foodModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="foodModalTitle">Ajouter au repas</h3>
+        <button id="closeFoodModal" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- Step 1: Search list -->
+      <div id="foodSearchStep">
+        <div class="search-box">
+          <input id="foodSearchInput" type="search" placeholder="Rechercher un aliment (ex: poulet, skyr, riz...)" autocomplete="off" />
+        </div>
+        <div id="foodCatPills" class="cat-pills"></div>
+        <div id="foodResultsList" class="food-results"></div>
+        <button id="openCustomFoodBtn" class="secondary-btn full-width mt-8">+ Créer un aliment personnalisé</button>
+      </div>
+
+      <!-- Step 2: Quantity picker -->
+      <div id="foodQtyStep" class="hidden">
+        <button id="backToSearchBtn" class="text-btn mb-8">← Changer d'aliment</button>
+        <div class="selected-food-banner">
+          <strong id="selFoodName"></strong>
+          <span id="selFoodBase"></span>
+        </div>
+        <div class="qty-control">
+          <label for="qtyGramsInput">Quantité (en grammes ou ml)</label>
+          <div class="qty-input-row">
+            <button type="button" id="qtyMinusBtn" class="qty-step">−10</button>
+            <input type="number" id="qtyGramsInput" min="1" max="2000" value="100" />
+            <button type="button" id="qtyPlusBtn" class="qty-step">+10</button>
+          </div>
+          <div id="qtyQuickPresets" class="quick-presets"></div>
+        </div>
+        <div class="live-macros-card">
+          <div class="live-kcal"><strong id="prevKcal">0</strong><span>kcal</span></div>
+          <div class="live-p"><strong id="prevP">0g</strong><span>Protéines</span></div>
+          <div class="live-l"><strong id="prevL">0g</strong><span>Lipides</span></div>
+          <div class="live-g"><strong id="prevG">0g</strong><span>Glucides</span></div>
+        </div>
+        <button id="confirmAddFoodBtn" class="primary-btn full-width">Ajouter au repas</button>
+      </div>
+
+      <!-- Step 3: Custom food creator -->
+      <form id="customFoodForm" class="hidden form-grid">
+        <button type="button" id="backFromCustomBtn" class="text-btn">← Retour à la recherche</button>
+        <label>Nom de l'aliment<input type="text" id="cfName" placeholder="Ex: Barre protéinée amande" required /></label>
+        <p class="help-text">Indiquez les valeurs pour <strong>100g</strong> (indiquées sur l'emballage) :</p>
+        <div class="field-row">
+          <label>Calories (kcal)<input type="number" step="1" id="cfKcal" required /></label>
+          <label>Protéines (g)<input type="number" step="0.1" id="cfP" required /></label>
+        </div>
+        <div class="field-row">
+          <label>Lipides (g)<input type="number" step="0.1" id="cfL" required /></label>
+          <label>Glucides (g)<input type="number" step="0.1" id="cfG" required /></label>
+        </div>
+        <label>Portion habituelle en grammes (ex: 50g)<input type="number" id="cfUnitGrams" value="100" /></label>
+        <button type="submit" class="primary-btn">Enregistrer et utiliser</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL : PESÉE ==================== -->
+  <div id="weightModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet compact">
+      <div class="modal-header">
+        <h3>⚖️ Enregistrer mon poids</h3>
+        <button id="closeWeightModal" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <form id="weightForm" class="form-grid">
+        <label>Date<input type="date" id="weightDateInput" required /></label>
+        <label>Poids (kg)<input type="number" step="0.1" id="weightValInput" min="40" max="200" required /></label>
+        <button type="submit" class="primary-btn">Enregistrer la pesée</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./foods-db.js"></script>
+  <script src="./ai-service.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
